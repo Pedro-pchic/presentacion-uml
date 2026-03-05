@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UML — La Investigación Épica</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFE600;
+    --red: #FF2D55;
+    --blue: #0A84FF;
+    --dark: #1A1A2E;
+    --ink: #0D0D0D;
+    --white: #FFFEF2;
+    --green: #30D158;
+    --purple: #BF5AF2;
+    --orange: #FF9F0A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--dark);
+    font-family: 'Comic Neue', cursive;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* HALFTONE BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,230,0,0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER BOOM */
+  .header {
+    background: var(--yellow);
+    border: 5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 10px 10px 0 var(--ink);
+    padding: 40px 30px;
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '★ UML ★';
+    position: absolute;
+    top: -20px; left: -30px;
+    font-family: 'Bangers', cursive;
+    font-size: 120px;
+    color: rgba(0,0,0,0.05);
+    white-space: nowrap;
+  }
+  .header h1 {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(48px, 10vw, 96px);
+    letter-spacing: 4px;
+    color: var(--ink);
+    text-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+    line-height: 1;
+  }
+  .header .subtitle {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-top: 10px;
+    background: var(--red);
+    display: inline-block;
+    padding: 6px 20px;
+    border: 3px solid var(--ink);
+    border-radius: 30px;
+    transform: rotate(-2deg);
+  }
+
+  /* SPEECH BUBBLE */
+  .bubble {
+    background: var(--white);
+    border: 4px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px 24px;
+    position: relative;
+    box-shadow: 6px 6px 0 var(--ink);
+    margin-bottom: 8px;
+  }
+  .bubble.blue { background: #E8F4FF; }
+  .bubble.green { background: #E8FFF0; }
+  .bubble.red { background: #FFF0F0; }
+  .bubble.purple { background: #F5EEFF; }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -22px; left: 40px;
+    width: 0; height: 0;
+    border-left: 15px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 22px solid var(--ink);
+  }
+  .bubble.right::after { left: auto; right: 40px; }
+
+  /* PANELS — comic grid */
+  .comic-panel {
+    background: var(--white);
+    border: 4px solid var(--ink);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 6px 6px 0 var(--ink);
+    position: relative;
+  }
+  .panel-label {
+    position: absolute;
+    top: -14px; left: 16px;
+    background: var(--red);
+    color: var(--white);
+    font-family: 'Bangers', cursive;
+    font-size: 18px;
+    padding: 2px 14px;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px; }
+  .grid-1 { margin-bottom: 28px; }
+
+  @media(max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* CHARACTER */
+  .character {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .char-body {
+    font-size: 64px;
+    line-height: 1;
+    filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.3));
+  }
+  .char-body.small { font-size: 44px; }
+  .char-speech { flex: 1; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(28px, 5vw, 48px);
+    color: var(--yellow);
+    letter-spacing: 3px;
+    text-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title .num {
+    background: var(--red);
+    color: white;
+    width: 50px; height: 50px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-family: 'Bangers', cursive;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  p, li { font-size: 15px; line-height: 1.7; }
+  ul { padding-left: 20px; }
+  ul li { margin-bottom: 6px; }
+
+  /* ACRONYM TABLE */
+  .acro-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  .acro-table td, .acro-table th {
+    border: 3px solid var(--ink);
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+  .acro-table th {
+    background: var(--ink);
+    color: var(--yellow);
+    font-family: 'Bangers', cursive;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .acro-table tr:nth-child(even) td { background: #f0f0f0; }
+  .acro-table .letter {
+    font-family: 'Bangers', cursive;
+    font-size: 36px;
+    color: var(--red);
+    text-align: center;
+    width: 60px;
+  }
+
+  /* DIAGRAM CARDS */
+  .diag-card {
+    background: var(--white);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.15s;
+    cursor: default;
+  }
+  .diag-card:hover { transform: translateY(-4px) rotate(1deg); }
+  .diag-card .icon { font-size: 32px; margin-bottom: 8px; }
+  .diag-card h4 {
+    font-family: 'Bangers', cursive;
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .diag-card p { font-size: 13px; }
+  .diag-card .tag {
+    display: inline-block;
+    background: var(--blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+  .diag-card .tag.estructural { background: var(--purple); }
+  .diag-card .tag.comportamiento { background: var(--orange); }
+  .diag-card .tag.interaccion { background: var(--green); color: var(--ink); }
+
+  /* CASE USE DIAGRAM SVG */
+  .uml-svg-wrap {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  /* BOOM / ZAP decorations */
+  .boom {
+    font-family: 'Bangers', cursive;
+    font-size: 28px;
+    color: var(--red);
+    transform: rotate(-8deg);
+    display: inline-block;
+    text-shadow: 2px 2px 0 var(--ink);
+  }
+  .zap {
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    padding: 4px 14px;
+    border-radius: 6px;
+    font-family: 'Bangers', cursive;
+    font-size: 20px;
+    transform: rotate(2deg);
+    display: inline-block;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  /* EXERCISE PANELS */
+  .exercise {
+    background: var(--white);
+    border: 4px solid var(--ink);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 8px 8px 0 var(--ink);
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .exercise .ex-num {
+    position: absolute;
+    top: -18px; left: 20px;
+    background: var(--blue);
+    color: white;
+    font-family: 'Bangers', cursive;
+    font-size: 22px;
+    padding: 4px 18px;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+  }
+
+  /* TABS */
+  .tabs { display: flex; gap: 8px; margin-bottom: 0; flex-wrap: wrap; }
+  .tab-btn {
+    font-family: 'Bangers', cursive;
+    font-size: 16px;
+    letter-spacing: 1px;
+    padding: 8px 20px;
+    border: 3px solid var(--ink);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: #ccc;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .tab-btn.active { background: var(--yellow); }
+  .tab-content {
+    display: none;
+    border: 3px solid var(--ink);
+    border-radius: 0 8px 8px 8px;
+    padding: 20px;
+    background: var(--white);
+    box-shadow: 5px 5px 0 var(--ink);
+    margin-bottom: 28px;
+  }
+  .tab-content.active { display: block; }
+
+  /* MEME STYLE */
+  .meme-box {
+    background: var(--dark);
+    border: 4px solid var(--yellow);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    box-shadow: 6px 6px 0 var(--yellow);
+    margin-bottom: 20px;
+  }
+  .meme-box .top { font-size: 22px; margin-bottom: 40px; color: var(--yellow); }
+  .meme-box .bottom { font-size: 22px; margin-top: 40px; color: var(--red); }
+  .meme-emoji { font-size: 80px; }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 4px dashed rgba(255,230,0,0.3);
+    margin: 32px 0;
+  }
+
+  /* SCROLL ANIMATION */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.5s, transform 0.5s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+  .nav a {
+    font-family: 'Bangers', cursive;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--yellow);
+    text-decoration: none;
+    border: 2px solid var(--yellow);
+    padding: 5px 14px;
+    border-radius: 20px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav a:hover { background: var(--yellow); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div style="font-size:80px;margin-bottom:10px">⚡</div>
+    <h1>UML</h1>
+    <div class="subtitle">¡LA INVESTIGACIÓN ÉPICA!</div>
+    <p style="margin-top:18px;font-family:'Nunito',sans-serif;font-weight:700;font-size:16px;color:#333">
+      Todo lo que necesitas saber sobre el Lenguaje de Modelado Unificado
+    </p>
+  </header>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="#que-es">¿Qué es?</a>
+    <a href="#acronimo">Acrónimo</a>
+    <a href="#diagramas">Diagramas</a>
+    <a href="#casos-uso">Casos de Uso</a>
+    <a href="#ejemplo">Ejemplo</a>
+    <a href="#ejercicios">Ejercicios</a>
+  </nav>
+
+  <!-- SECCIÓN 1: ¿QUÉ ES? -->
+  <section id="que-es" class="reveal">
+    <div class="section-title"><span class="num">1</span> ¿QUÉ ES UML?</div>
+
+    <div class="grid-2">
+      <div class="comic-panel">
+        <div class="panel-label">ESCENA 1</div>
+        <div class="character">
+          <div class="char-body">🧑‍💻</div>
+          <div class="char-speech">
+            <div class="bubble blue">
+              <strong>Oye profe...</strong> ¿qué rayos es ese UML del que tanto hablan?
+            </div>
+          </div>
+        </div>
+        <div style="height:24px"></div>
+        <div class="character" style="flex-direction:row-reverse">
+          <div class="char-body">👩‍🏫</div>
+          <div class="char-speech">
+            <div class="bubble green right">
+              ¡Excelente pregunta! UML es un <strong>lenguaje visual estándar</strong> para diseñar y documentar sistemas de software... ¡como los planos de una casa, pero para código!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comic-panel" style="background:#FFFEF2">
+        <div class="panel-label">DEFINICIÓN</div>
+        <br>
+        <h3>🎯 En palabras simples:</h3>
+        <p style="margin-bottom:12px">UML es un <strong>lenguaje gráfico/visual</strong> que permite representar, especificar, construir y documentar los componentes de un sistema de software mediante diagramas estandarizados.</p>
+        <ul>
+          <li>📅 Creado en los años 90 por <strong>Booch, Rumbaugh y Jacobson</strong></li>
+          <li>🏛️ Estandarizado por el <strong>OMG (Object Management Group)</strong> en 1997</li>
+          <li>📌 Versión actual: <strong>UML 2.x</strong></li>
+          <li>🌍 Usado mundialmente en ingeniería de software</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- MEME -->
+    <div class="meme-box reveal">
+      <div class="top">Cuando el cliente describe el sistema con palabras...</div>
+      <div class="meme-emoji">😵‍💫</div>
+      <div class="bottom">VS cuando lo ves en un diagrama UML</div>
+    </div>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="display:inline-flex;gap:60px;align-items:center;font-size:50px">
+        <span title="confundido">😵‍💫</span>
+        <span style="font-family:'Bangers',cursive;font-size:30px;color:var(--yellow)">➜ UML ➜</span>
+        <span title="iluminado">🤩</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECCIÓN 2: ACRÓNIMO -->
+  <section id="acronimo" class="reveal">
+    <div class="section-title"><span class="num">2</span> EL ACRÓNIMO</div>
+
+    <div class="grid-1">
+      <div class="comic-panel">
+        <div class="panel-label">U · M · L</div>
+        <br>
+        <table class="acro-table">
+          <tr>
+            <th>Letra</th>
+            <th>Inglés</th>
+            <th>Español</th>
+            <th>¿Qué significa?</th>
+          </tr>
+          <tr>
+            <td class="letter">U</td>
+            <td><strong>Unified</strong></td>
+            <td><strong>Unificado</strong></td>
+            <td>Fusionó los mejores métodos de modelado existentes (Booch, OMT, OOSE) en uno solo 🤝</td>
+          </tr>
+          <tr>
+            <td class="letter">M</td>
+            <td><strong>Modeling</strong></td>
+            <td><strong>Modelado</strong></td>
+            <td>Crea modelos visuales/abstractos de un sistema antes de construirlo 🏗️</td>
+          </tr>
+          <tr>
+            <td class="letter">L</td>
+            <td><strong>Language</strong></td>
+            <td><strong>Lenguaje</strong></td>
+            <td>Tiene su propio vocabulario de símbolos, notaciones y reglas sintácticas 📐</td>
+          </tr>
+        </table>
+        <div style="margin-top:16px;text-align:center">
+          <span class="zap">Unified Modeling Language = Lenguaje de Modelado Unificado</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECCIÓN 3: TIPOS DE DIAGRAMAS -->
+  <section id="diagramas" class="reveal">
+    <div class="section-title"><span class="num">3</span> TIPOS DE DIAGRAMAS</div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="comic-panel" style="background:#F5EEFF">
+        <div class="panel-label" style="background:var(--purple)">CATEGORÍA 1</div>
+        <br>
+        <h3 style="color:var(--purple)">📐 Diagramas Estructurales</h3>
+        <p>Muestran la <strong>estructura estática</strong> del sistema: sus componentes y cómo se relacionan entre sí, sin importar el tiempo.</p>
+      </div>
+      <div class="comic-panel" style="background:#FFF5E8">
+        <div class="panel-label" style="background:var(--orange)">CATEGORÍA 2</div>
+        <br>
+        <h3 style="color:var(--orange)">🎬 Diagramas de Comportamiento</h3>
+        <p>Muestran el <strong>comportamiento dinámico</strong> del sistema: cómo cambia en el tiempo y cómo responde a eventos.</p>
+      </div>
+    </div>
+
+    <!-- ESTRUCTURALES -->
+    <div style="margin-bottom:12px"><span class="boom">⚡ ESTRUCTURALES (7)</span></div>
+    <div class="grid-3">
+      <div class="diag-card">
+        <div class="icon">🏛️</div>
+        <h4>Clases</h4>
+        <p>Muestra clases, atributos, métodos y relaciones entre objetos.</p>
+        <span class="tag estructural">Estructural</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">📦</div>
+        <h4>Objetos</h4>
+        <p>Instancias concretas de clases en un momento específico.</p>
+        <span class="tag estructural">Estructural</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">🔧</div>
+        <h4>Componentes</h4>
+        <p>Partes físicas o lógicas del sistema y sus dependencias.</p>
+        <span class="tag estructural">Estructural</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">💻</div>
+        <h4>Despliegue</h4>
+        <p>Hardware y cómo el software se distribuye físicamente.</p>
+        <span class="tag estructural">Estructural</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">📁</div>
+        <h4>Paquetes</h4>
+        <p>Organización en grupos o módulos del sistema.</p>
+        <span class="tag estructural">Estructural</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">🧩</div>
+        <h4>Estructura Compuesta</h4>
+        <p>Estructura interna de una clase y sus colaboraciones.</p>
+        <span class="tag estructural">Estructural</span>
+      </div>
+    </div>
+
+    <!-- COMPORTAMIENTO -->
+    <div style="margin-bottom:12px"><span class="boom">🎬 COMPORTAMIENTO (7)</span></div>
+    <div class="grid-3">
+      <div class="diag-card">
+        <div class="icon">👤</div>
+        <h4>Casos de Uso</h4>
+        <p>Interacciones entre actores y el sistema. <strong>¡El más famoso!</strong></p>
+        <span class="tag comportamiento">Comportamiento</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">🔄</div>
+        <h4>Actividades</h4>
+        <p>Flujo de trabajo o proceso del sistema paso a paso.</p>
+        <span class="tag comportamiento">Comportamiento</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">🚦</div>
+        <h4>Máquina de Estados</h4>
+        <p>Estados posibles de un objeto y transiciones entre ellos.</p>
+        <span class="tag comportamiento">Comportamiento</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">💬</div>
+        <h4>Secuencia</h4>
+        <p>Mensajes entre objetos en orden cronológico.</p>
+        <span class="tag interaccion">Interacción</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">🤝</div>
+        <h4>Comunicación</h4>
+        <p>Vínculos y mensajes entre objetos colaborando.</p>
+        <span class="tag interaccion">Interacción</span>
+      </div>
+      <div class="diag-card">
+        <div class="icon">⏱️</div>
+        <h4>Tiempos</h4>
+        <p>Cambios de estado en función del tiempo.</p>
+        <span class="tag interaccion">Interacción</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECCIÓN 4: DIAGRAMAS DE CASOS DE USO -->
+  <section id="casos-uso" class="reveal">
+    <div class="section-title"><span class="num">4</span> DIAGRAMAS DE CASOS DE USO</div>
+
+    <div class="grid-2">
+      <div class="comic-panel" style="background:#E8FFF0">
+        <div class="panel-label" style="background:var(--green);color:var(--ink)">¿QUÉ SON?</div>
+        <br>
+        <h3>📋 Definición</h3>
+        <p style="margin-bottom:12px">Un Diagrama de Casos de Uso describe <strong>cómo los usuarios (actores) interactúan con el sistema</strong> para lograr objetivos específicos. Responde: <em>¿Qué hace el sistema? ¿Para quién?</em></p>
+        <p>Es el diagrama más usado para capturar <strong>requisitos funcionales</strong>.</p>
+      </div>
+
+      <div class="comic-panel">
+        <div class="panel-label">ELEMENTOS</div>
+        <br>
+        <table style="width:100%;border-collapse:collapse">
+          <tr style="background:var(--ink);color:var(--yellow)">
+            <td style="padding:8px;border:2px solid var(--ink);font-family:'Bangers',cursive;font-size:18px">Símbolo</td>
+            <td style="padding:8px;border:2px solid var(--ink);font-family:'Bangers',cursive;font-size:18px">Elemento</td>
+            <td style="padding:8px;border:2px solid var(--ink);font-family:'Bangers',cursive;font-size:18px">Descripción</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:22px">🧍</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Actor</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Persona o sistema externo que interactúa</td>
+          </tr>
+          <tr style="background:#f9f9f9">
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:22px">⭕</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Caso de Uso</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Elipse con nombre de la funcionalidad</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:22px">▭</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Sistema</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Rectángulo que delimita el alcance</td>
+          </tr>
+          <tr style="background:#f9f9f9">
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:22px">—</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Asociación</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Línea actor↔caso de uso</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:13px">«include»</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Include</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Uso obligatorio de otro caso</td>
+          </tr>
+          <tr style="background:#f9f9f9">
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:13px">«extend»</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Extend</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Comportamiento opcional/condicional</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;border:2px solid #ccc;text-align:center;font-size:18px">△</td>
+            <td style="padding:8px;border:2px solid #ccc"><strong>Generalización</strong></td>
+            <td style="padding:8px;border:2px solid #ccc;font-size:13px">Herencia entre actores o casos de uso</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECCIÓN 5: EJEMPLO -->
+  <section id="ejemplo" class="reveal">
+    <div class="section-title"><span class="num">5</span> EJEMPLO: SISTEMA DE BIBLIOTECA</div>
+
+    <div class="grid-1">
+      <div class="comic-panel">
+        <div class="panel-label">DIAGRAMA DE CASOS DE USO</div>
+        <br>
+        <div class="character">
+          <div class="char-body small">🧑‍🏫</div>
+          <div class="char-speech">
+            <div class="bubble">
+              ¡Mira cómo modelamos un Sistema de Biblioteca! Los actores son el <strong>Lector</strong>, el <strong>Bibliotecario</strong> y el <strong>Sistema de Pagos</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="uml-svg-wrap">
+          <svg viewBox="0 0 760 420" width="100%" style="min-width:600px" font-family="Comic Neue, cursive">
+            <!-- Sistema borde -->
+            <rect x="160" y="20" width="420" height="380" rx="8" fill="#FFFEF2" stroke="#0D0D0D" stroke-width="3"/>
+            <text x="350" y="50" text-anchor="middle" font-size="17" font-weight="bold" fill="#1A1A2E">«Sistema»</text>
+            <text x="350" y="68" text-anchor="middle" font-size="14" fill="#555">Biblioteca Digital</text>
+
+            <!-- ACTORES -->
+            <!-- Lector -->
+            <circle cx="60" cy="160" r="20" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="60" y1="180" x2="60" y2="230" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="30" y1="200" x2="90" y2="200" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="60" y1="230" x2="35" y2="265" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="60" y1="230" x2="85" y2="265" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="60" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#0D0D0D">Lector</text>
+
+            <!-- Bibliotecario -->
+            <circle cx="700" cy="160" r="20" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="700" y1="180" x2="700" y2="230" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="670" y1="200" x2="730" y2="200" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="700" y1="230" x2="675" y2="265" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="700" y1="230" x2="725" y2="265" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="700" y="285" text-anchor="middle" font-size="13" font-weight="bold" fill="#0D0D0D">Bibliotecario</text>
+
+            <!-- Sistema Pagos -->
+            <circle cx="700" cy="340" r="20" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="700" y1="360" x2="700" y2="390" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="680" y1="375" x2="720" y2="375" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="700" y1="390" x2="685" y2="410" stroke="#0D0D0D" stroke-width="2.5"/>
+            <line x1="700" y1="390" x2="715" y2="410" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="700" y="425" text-anchor="middle" font-size="12" font-weight="bold" fill="#0D0D0D">Sis. Pagos</text>
+
+            <!-- CASOS DE USO -->
+            <!-- Buscar libro -->
+            <ellipse cx="290" cy="110" rx="95" ry="28" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="290" y="115" text-anchor="middle" font-size="13" font-weight="bold">🔍 Buscar Libro</text>
+
+            <!-- Reservar libro -->
+            <ellipse cx="290" cy="190" rx="95" ry="28" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="290" y="195" text-anchor="middle" font-size="13" font-weight="bold">📖 Reservar Libro</text>
+
+            <!-- Login -->
+            <ellipse cx="470" cy="110" rx="90" ry="28" fill="#F5EEFF" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="470" y="115" text-anchor="middle" font-size="13" font-weight="bold">🔐 Iniciar Sesión</text>
+
+            <!-- Gestionar catálogo -->
+            <ellipse cx="470" cy="200" rx="100" ry="28" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="470" y="205" text-anchor="middle" font-size="12" font-weight="bold">📚 Gestionar Catálogo</text>
+
+            <!-- Pagar multa -->
+            <ellipse cx="380" cy="310" rx="90" ry="28" fill="#FFF0F0" stroke="#0D0D0D" stroke-width="2.5"/>
+            <text x="380" y="315" text-anchor="middle" font-size="13" font-weight="bold">💳 Pagar Multa</text>
+
+            <!-- Procesar pago -->
+            <ellipse cx="560" cy="370" rx="90" ry="25" fill="#F0FFF0" stroke="#0D0D0D" stroke-width="2"/>
+            <text x="560" y="375" text-anchor="middle" font-size="12">💰 Procesar Pago</text>
+
+            <!-- ASOCIACIONES -->
+            <!-- Lector → Buscar -->
+            <line x1="80" y1="150" x2="195" y2="115" stroke="#0A84FF" stroke-width="2"/>
+            <!-- Lector → Reservar -->
+            <line x1="80" y1="170" x2="195" y2="185" stroke="#0A84FF" stroke-width="2"/>
+            <!-- Lector → Login -->
+            <line x1="80" y1="150" x2="380" y2="108" stroke="#0A84FF" stroke-width="2"/>
+            <!-- Lector → Pagar multa -->
+            <line x1="80" y1="190" x2="290" y2="305" stroke="#0A84FF" stroke-width="2"/>
+
+            <!-- Bibliotecario → Gestionar catálogo -->
+            <line x1="670" y1="165" x2="570" y2="200" stroke="#30D158" stroke-width="2"/>
+            <!-- Bibliotecario → Login -->
+            <line x1="670" y1="155" x2="560" y2="110" stroke="#30D158" stroke-width="2"/>
+
+            <!-- Pagar multa → Procesar pago (include) -->
+            <line x1="450" y1="325" x2="510" y2="358" stroke="#FF9F0A" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="480" y="342" font-size="11" fill="#FF9F0A" font-style="italic">«include»</text>
+
+            <!-- Sis. Pagos → Procesar Pago -->
+            <line x1="670" y1="350" x2="650" y2="365" stroke="#FF9F0A" stroke-width="2"/>
+
+            <!-- Reservar → Login (include) -->
+            <line x1="385" y1="185" x2="380" y2="118" stroke="#BF5AF2" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="392" y="155" font-size="10" fill="#BF5AF2" font-style="italic">«include»</text>
+          </svg>
+        </div>
+
+        <div style="margin-top:16px;padding:14px;background:#F0F8FF;border:2px solid #0A84FF;border-radius:8px">
+          <strong>Lectura del diagrama:</strong>
+          <ul style="margin-top:8px">
+            <li>El <strong>Lector</strong> puede buscar libros, reservar libros, iniciar sesión y pagar multas.</li>
+            <li>El <strong>Bibliotecario</strong> gestiona el catálogo e inicia sesión.</li>
+            <li>"Reservar Libro" <em>«include»</em> "Iniciar Sesión" → siempre debe loguearse primero.</li>
+            <li>"Pagar Multa" <em>«include»</em> "Procesar Pago" → siempre pasa por el sistema de pagos.</li>
+            <li>El <strong>Sistema de Pagos</strong> es un actor externo que procesa transacciones.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECCIÓN 6: EJERCICIOS -->
+  <section id="ejercicios" class="reveal">
+    <div class="section-title"><span class="num">6</span> 3 EJERCICIOS RESUELTOS</div>
+
+    <!-- EJERCICIO 1 -->
+    <div class="exercise">
+      <div class="ex-num">EJERCICIO 1</div>
+      <br>
+      <h3>🛒 Sistema de Tienda en Línea</h3>
+      <p style="margin-bottom:16px"><em>Modela los casos de uso de una tienda en línea con clientes y administradores.</em></p>
+
+      <div class="uml-svg-wrap">
+        <svg viewBox="0 0 720 380" width="100%" style="min-width:560px" font-family="Comic Neue, cursive">
+          <!-- Sistema -->
+          <rect x="140" y="20" width="420" height="340" rx="8" fill="#FFFEF2" stroke="#0D0D0D" stroke-width="3"/>
+          <text x="350" y="48" text-anchor="middle" font-size="16" font-weight="bold">Tienda en Línea</text>
+
+          <!-- Actor: Cliente -->
+          <circle cx="55" cy="130" r="18" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="55" y1="148" x2="55" y2="195" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="28" y1="168" x2="82" y2="168" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="55" y1="195" x2="33" y2="225" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="55" y1="195" x2="77" y2="225" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="55" y="245" text-anchor="middle" font-size="14" font-weight="bold">Cliente</text>
+
+          <!-- Actor: Admin -->
+          <circle cx="665" cy="130" r="18" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="665" y1="148" x2="665" y2="195" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="638" y1="168" x2="692" y2="168" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="665" y1="195" x2="643" y2="225" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="665" y1="195" x2="687" y2="225" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="665" y="245" text-anchor="middle" font-size="13" font-weight="bold">Administrador</text>
+
+          <!-- Casos de uso -->
+          <ellipse cx="280" cy="95" rx="90" ry="26" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="100" text-anchor="middle" font-size="13">🔐 Registrarse</text>
+
+          <ellipse cx="280" cy="165" rx="90" ry="26" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="170" text-anchor="middle" font-size="13">🛍️ Comprar Producto</text>
+
+          <ellipse cx="280" cy="240" rx="90" ry="26" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="245" text-anchor="middle" font-size="13">📦 Ver Pedidos</text>
+
+          <ellipse cx="480" cy="95" rx="95" ry="26" fill="#F5EEFF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="480" y="100" text-anchor="middle" font-size="12">📋 Gestionar Productos</text>
+
+          <ellipse cx="480" cy="175" rx="95" ry="26" fill="#FFF0F0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="480" y="180" text-anchor="middle" font-size="12">👥 Gestionar Usuarios</text>
+
+          <ellipse cx="380" cy="320" rx="90" ry="26" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2" stroke-dasharray="none"/>
+          <text x="380" y="325" text-anchor="middle" font-size="12">💳 Procesar Pago</text>
+
+          <!-- Asociaciones -->
+          <line x1="73" y1="120" x2="190" y2="95" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="73" y1="135" x2="190" y2="162" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="73" y1="145" x2="190" y2="240" stroke="#0A84FF" stroke-width="2"/>
+
+          <line x1="635" y1="120" x2="575" y2="95" stroke="#30D158" stroke-width="2"/>
+          <line x1="635" y1="135" x2="575" y2="175" stroke="#30D158" stroke-width="2"/>
+
+          <!-- Include: Comprar → Procesar Pago -->
+          <line x1="340" y1="185" x2="355" y2="302" stroke="#FF9F0A" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="310" y="250" font-size="10" fill="#FF9F0A">«include»</text>
+
+          <!-- Extend: Comprar → Ver Pedidos -->
+          <line x1="280" y1="191" x2="280" y2="214" stroke="#BF5AF2" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="288" y="210" font-size="10" fill="#BF5AF2">«extend»</text>
+        </svg>
+      </div>
+      <p style="margin-top:12px;background:#fff8e1;padding:12px;border-left:4px solid var(--orange);border-radius:4px">
+        <strong>Conclusión:</strong> El Cliente puede registrarse, comprar y ver pedidos. "Comprar Producto" <em>incluye</em> siempre "Procesar Pago". El Administrador gestiona productos y usuarios. "Ver Pedidos" <em>extiende</em> opcionalmente "Comprar".
+      </p>
+    </div>
+
+    <!-- EJERCICIO 2 -->
+    <div class="exercise">
+      <div class="ex-num" style="background:var(--purple)">EJERCICIO 2</div>
+      <br>
+      <h3>🏦 Sistema Bancario ATM</h3>
+      <p style="margin-bottom:16px"><em>Modela los casos de uso de un cajero automático (ATM).</em></p>
+
+      <div class="uml-svg-wrap">
+        <svg viewBox="0 0 720 360" width="100%" style="min-width:560px" font-family="Comic Neue, cursive">
+          <!-- Sistema -->
+          <rect x="140" y="20" width="420" height="320" rx="8" fill="#FFFEF2" stroke="#0D0D0D" stroke-width="3"/>
+          <text x="350" y="48" text-anchor="middle" font-size="16" font-weight="bold">Sistema ATM</text>
+
+          <!-- Actor: Cliente -->
+          <circle cx="60" cy="140" r="18" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="60" y1="158" x2="60" y2="205" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="33" y1="178" x2="87" y2="178" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="60" y1="205" x2="38" y2="235" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="60" y1="205" x2="82" y2="235" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="60" y="255" text-anchor="middle" font-size="14" font-weight="bold">Cliente</text>
+
+          <!-- Actor: Banco -->
+          <circle cx="665" cy="200" r="18" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="665" y1="218" x2="665" y2="258" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="645" y1="238" x2="685" y2="238" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="665" y1="258" x2="648" y2="278" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="665" y1="258" x2="682" y2="278" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="665" y="298" text-anchor="middle" font-size="13" font-weight="bold">Banco</text>
+
+          <!-- Casos de uso -->
+          <ellipse cx="290" cy="90" rx="95" ry="26" fill="#F5EEFF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="290" y="95" text-anchor="middle" font-size="13">🔑 Autenticarse (PIN)</text>
+
+          <ellipse cx="290" cy="165" rx="95" ry="26" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="290" y="170" text-anchor="middle" font-size="13">💵 Retirar Dinero</text>
+
+          <ellipse cx="290" cy="240" rx="95" ry="26" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="290" y="245" text-anchor="middle" font-size="13">📊 Ver Saldo</text>
+
+          <ellipse cx="480" cy="165" rx="95" ry="26" fill="#FFF0F0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="480" y="170" text-anchor="middle" font-size="13">🔄 Transferir</text>
+
+          <ellipse cx="480" cy="290" rx="105" ry="26" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="480" y="295" text-anchor="middle" font-size="12">🏦 Validar con Banco</text>
+
+          <!-- Asociaciones -->
+          <line x1="78" y1="128" x2="195" y2="90" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="78" y1="142" x2="195" y2="162" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="78" y1="155" x2="195" y2="238" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="78" y1="142" x2="385" y2="163" stroke="#0A84FF" stroke-width="2"/>
+
+          <!-- Include: Retirar/Transferir/Saldo → Autenticarse -->
+          <line x1="290" y1="139" x2="290" y2="116" stroke="#BF5AF2" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="295" y="130" font-size="9" fill="#BF5AF2">«include»</text>
+
+          <!-- Include: Retirar → Validar -->
+          <line x1="350" y1="178" x2="420" y2="276" stroke="#FF9F0A" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="370" y="235" font-size="9" fill="#FF9F0A">«include»</text>
+
+          <!-- Banco → Validar -->
+          <line x1="635" y1="212" x2="585" y2="278" stroke="#FF9F0A" stroke-width="2"/>
+        </svg>
+      </div>
+      <p style="margin-top:12px;background:#f5eeff;padding:12px;border-left:4px solid var(--purple);border-radius:4px">
+        <strong>Conclusión:</strong> El Cliente se autentica (PIN), retira dinero, ve saldo y transfiere. "Retirar Dinero" y "Transferir" <em>incluyen</em> siempre "Autenticarse" y "Validar con Banco". El Banco externo valida las transacciones.
+      </p>
+    </div>
+
+    <!-- EJERCICIO 3 -->
+    <div class="exercise">
+      <div class="ex-num" style="background:var(--green);color:var(--ink)">EJERCICIO 3</div>
+      <br>
+      <h3>🎓 Sistema de Matrícula Universitaria</h3>
+      <p style="margin-bottom:16px"><em>Modela los casos de uso para el proceso de matrícula de una universidad.</em></p>
+
+      <div class="uml-svg-wrap">
+        <svg viewBox="0 0 760 400" width="100%" style="min-width:600px" font-family="Comic Neue, cursive">
+          <!-- Sistema -->
+          <rect x="130" y="20" width="470" height="360" rx="8" fill="#FFFEF2" stroke="#0D0D0D" stroke-width="3"/>
+          <text x="365" y="50" text-anchor="middle" font-size="16" font-weight="bold">Sistema de Matrícula</text>
+
+          <!-- Actor: Estudiante -->
+          <circle cx="55" cy="160" r="18" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="55" y1="178" x2="55" y2="225" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="28" y1="198" x2="82" y2="198" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="55" y1="225" x2="33" y2="255" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="55" y1="225" x2="77" y2="255" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="55" y="275" text-anchor="middle" font-size="13" font-weight="bold">Estudiante</text>
+
+          <!-- Actor: Coordinador -->
+          <circle cx="710" cy="140" r="18" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="710" y1="158" x2="710" y2="205" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="683" y1="178" x2="737" y2="178" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="710" y1="205" x2="688" y2="235" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="710" y1="205" x2="732" y2="235" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="710" y="255" text-anchor="middle" font-size="12" font-weight="bold">Coordinador</text>
+
+          <!-- Actor: Sistema Pagos -->
+          <circle cx="710" cy="330" r="18" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="710" y1="348" x2="710" y2="380" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="695" y1="365" x2="725" y2="365" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="710" y1="380" x2="698" y2="398" stroke="#0D0D0D" stroke-width="2.5"/>
+          <line x1="710" y1="380" x2="722" y2="398" stroke="#0D0D0D" stroke-width="2.5"/>
+          <text x="710" y="418" text-anchor="middle" font-size="11" font-weight="bold">Sis. Pagos</text>
+
+          <!-- CASOS DE USO -->
+          <ellipse cx="280" cy="95" rx="100" ry="26" fill="#F5EEFF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="100" text-anchor="middle" font-size="13">🔐 Ingresar al Sistema</text>
+
+          <ellipse cx="280" cy="170" rx="100" ry="26" fill="#E8F4FF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="175" text-anchor="middle" font-size="13">📋 Seleccionar Materias</text>
+
+          <ellipse cx="280" cy="250" rx="100" ry="26" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="255" text-anchor="middle" font-size="13">💳 Pagar Matrícula</text>
+
+          <ellipse cx="280" cy="335" rx="100" ry="26" fill="#FFF0F0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="280" y="340" text-anchor="middle" font-size="13">📄 Generar Comprobante</text>
+
+          <ellipse cx="490" cy="120" rx="110" ry="26" fill="#FFF5E8" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="490" y="125" text-anchor="middle" font-size="12">📆 Abrir Período Matrícula</text>
+
+          <ellipse cx="490" cy="210" rx="110" ry="26" fill="#E8FFF0" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="490" y="215" text-anchor="middle" font-size="12">✅ Aprobar/Rechazar Cupos</text>
+
+          <ellipse cx="490" cy="310" rx="110" ry="26" fill="#F5EEFF" stroke="#0D0D0D" stroke-width="2"/>
+          <text x="490" y="315" text-anchor="middle" font-size="12">🏦 Procesar Transacción</text>
+
+          <!-- Asociaciones -->
+          <line x1="73" y1="148" x2="180" y2="96" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="73" y1="162" x2="180" y2="168" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="73" y1="176" x2="180" y2="248" stroke="#0A84FF" stroke-width="2"/>
+          <line x1="73" y1="180" x2="180" y2="335" stroke="#0A84FF" stroke-width="2"/>
+
+          <line x1="678" y1="145" x2="600" y2="120" stroke="#30D158" stroke-width="2"/>
+          <line x1="678" y1="160" x2="600" y2="210" stroke="#30D158" stroke-width="2"/>
+
+          <!-- Include: Seleccionar → Ingresar -->
+          <line x1="280" y1="144" x2="280" y2="121" stroke="#BF5AF2" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="285" y="135" font-size="9" fill="#BF5AF2">«include»</text>
+
+          <!-- Include: Pagar → Procesar -->
+          <line x1="370" y1="258" x2="420" y2="298" stroke="#FF9F0A" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="370" y="282" font-size="9" fill="#FF9F0A">«include»</text>
+
+          <!-- Include: Pagar → Generar Comprobante -->
+          <line x1="280" y1="276" x2="280" y2="309" stroke="#FF2D55" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="285" y="296" font-size="9" fill="#FF2D55">«include»</text>
+
+          <!-- Sis Pagos → Procesar -->
+          <line x1="678" y1="325" x2="600" y2="312" stroke="#FF9F0A" stroke-width="2"/>
+
+          <!-- Extend: Seleccionar → Aprobar -->
+          <line x1="380" y1="170" x2="380" y2="210" stroke="#0A84FF" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="382" y="193" font-size="9" fill="#0A84FF">«extend»</text>
+        </svg>
+      </div>
+      <p style="margin-top:12px;background:#e8fff0;padding:12px;border-left:4px solid var(--green);border-radius:4px">
+        <strong>Conclusión:</strong> El Estudiante ingresa al sistema, selecciona materias, paga matrícula y genera comprobante. El Coordinador abre períodos y aprueba/rechaza cupos. "Seleccionar Materias" <em>incluye</em> "Ingresar al Sistema". "Pagar Matrícula" <em>incluye</em> "Procesar Transacción" y <em>genera</em> el comprobante. El Sistema de Pagos externo procesa las transacciones.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER BOOM -->
+  <div style="text-align:center;padding:30px 0 40px">
+    <div style="display:inline-block;background:var(--yellow);border:4px solid var(--ink);border-radius:12px;padding:20px 40px;box-shadow:8px 8px 0 var(--ink);transform:rotate(-1deg)">
+      <div style="font-family:'Bangers',cursive;font-size:32px;letter-spacing:3px">¡MISIÓN CUMPLIDA! 🎉</div>
+      <div style="font-family:'Nunito',sans-serif;font-weight:700;margin-top:6px">UML dominado: ¿Qué es · Acrónimo · Diagramas · Casos de Uso · Ejemplos + 3 Ejercicios</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
